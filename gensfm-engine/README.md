@@ -39,7 +39,7 @@ The worker listens only on `127.0.0.1:7862`. Keep its terminal open. In the brow
 - Use front, side, rear and/or 3/4 views with the whole object visible.
 - Keep scale and object identity consistent; avoid different poses or changing parts.
 - For people/characters, use a stable neutral pose and consistent clothing/hair between views.
-- The model expects individual views, not a collage/turnaround contact sheet. Crop a sheet into separate view images before uploading.
+- The browser can accept either 2–4 individual view files or one four-panel turnaround sheet arranged as four equal-width vertical columns. For other sheet layouts, crop each view into its own image first.
 - Inspect foreground masks when the background is cluttered; background removal can erase thin parts.
 
 ## API
