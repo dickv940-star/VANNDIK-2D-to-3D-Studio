@@ -1,33 +1,37 @@
-# VANNDIK Local AI 3D Engine (experimental)
+# VANNDIK Local AI 3D Engine
 
-This optional local worker connects the static GitHub Pages app to the open-source TripoSR image-to-3D model. It does not use a paid API or upload images to a VANNDIK server. The image is sent only to the user's own machine at 127.0.0.1.
+The optional local worker connects the static VANNDIK Studio website to the open-source TripoSR image-to-3D model. It uses no paid API, hosted inference quota, or VANNDIK cloud upload. Uploaded images are sent to the user's own computer at 127.0.0.1.
 
 ## Requirements
-- Windows 10/11, Git, Python 3.10 recommended.
-- NVIDIA GPU with about 6 GB VRAM is recommended for practical generation. TripoSR can fall back to CPU, but CPU generation may be extremely slow and memory-intensive.
-- Free disk space for Python packages and model weights (several GB).
-- This is a local optional engine, not hosted GPU inference. GitHub Pages and Cloudflare static hosting do not run the model.
+- Windows 10/11 x64, Git, Python 3.10 x64.
+- NVIDIA GPU with approximately 6 GB VRAM recommended. TripoSR automatically falls back to CPU when CUDA is unavailable; CPU generation can be very slow and memory-intensive.
+- Several GB of free disk space for dependencies and model weights.
+- Internet is needed for initial source, package, and model-weight downloads. After setup and model caching, inference can run locally.
+- GitHub Pages and Cloudflare static hosting do not provide GPU inference.
 
 ## Setup (Windows)
-1. Open this folder in PowerShell.
-2. Clone the upstream MIT-licensed model:
-   `git clone https://github.com/VAST-AI-Research/TripoSR.git TripoSR`
-3. Run `start-local-engine.bat`. It creates a virtual environment, installs dependencies, and starts the local API on http://127.0.0.1:7861.
-4. Keep the terminal open while generating. Open the VANNDIK Studio website and use the AI Image-to-3D option when the local engine reports ready.
+1. Download/clone this repository and open `local-engine`.
+2. Run `start-local-engine.bat`. It clones the upstream TripoSR repository if needed, creates a Python 3.10 virtual environment, installs dependencies, and starts the API at `http://127.0.0.1:7861`.
+3. Keep the terminal open. In VANNDIK Studio, click **Cek koneksi AI lokal**.
+4. When the status says TripoSR is ready, upload a PNG/JPG/WEBP image and click **AI Image-to-3D · TripoSR lokal**.
+5. Wait for generation to finish. The first run can take longer while model weights are downloaded. Then rotate, edit materials, add primitive parts, and export GLB.
 
-The first generation may download model weights from Hugging Face and can take longer. You must have internet access for initial dependency/model downloads.
+If setup fails, read the full error in the terminal. Do not treat the website's static deployment as proof that AI inference is working.
 
-## Privacy and safety
-- API binds only to 127.0.0.1; it is not exposed to the LAN or public internet.
-- Only the GitHub Pages origin and local development origins are allowed by CORS.
-- Upload limit is 15 MB; only one job can run at a time; temporary input/output files are removed when the request finishes.
-- No automatic publishing, no cloud inference, and no paid fallback.
+## API and safeguards
+- API binds only to `127.0.0.1`; it is not exposed to the LAN or public internet.
+- CORS is restricted to the VANNDIK GitHub Pages origin, the configured VANNDIK Pages domain, and localhost development origins.
+- Upload limit: 15 MB. Images must be valid PNG/JPG/WEBP, at least 16×16, and no larger than 20 megapixels.
+- One inference job at a time; concurrent jobs receive HTTP 429.
+- Inference timeout: 30 minutes. Temporary input/output files are removed after the request.
+- No automatic publishing, cloud inference, paid fallback, or paid API key.
 
-## Limitations
-- Single-image reconstruction estimates hidden geometry; it cannot know unseen details with certainty.
-- The current adapter exports GLB using TripoSR's built-in GLB output mode. This experimental integration needs testing on a supported GPU before production use.
-- On low-spec Intel integrated graphics / CPU-only laptops, the model may be impractically slow. Use the browser Relief mode there, or run the local worker on a separate PC with a compatible GPU.
+## Hardware reality
+This is self-hosted compute, not free unlimited cloud GPU. The model and source are open-source, but the computer still supplies CPU/RAM/GPU resources. On a CPU-only Intel laptop, inference may be impractically slow or run out of memory. For regular use, run the same local worker on a separate PC with a compatible NVIDIA GPU. No GPU server is bundled or paid for by this project.
+
+## Reconstruction limitations
+TripoSR estimates a 3D object from one image. It cannot reliably recover unseen geometry, the true back side, or independently editable semantic parts such as skin, clothing, wheels, or accessories. For more accurate geometry, provide multiple views in a future multi-view workflow or manually edit the generated mesh in a dedicated 3D editor.
 
 ## Upstream
-- Model/code: https://github.com/VAST-AI-Research/TripoSR
-- License: MIT (review upstream license and model terms before commercial redistribution).
+- TripoSR code and weights: https://github.com/VAST-AI-Research/TripoSR
+- Upstream license: MIT. Review upstream model and dependency licenses before commercial redistribution.
