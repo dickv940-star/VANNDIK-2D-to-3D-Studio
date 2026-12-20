@@ -19,7 +19,7 @@ A free browser-based 3D workspace with an optional self-hosted TripoSR image-to-
 
 ## Multi-view AI reconstruction (recommended)
 
-For a stronger reconstruction path, the project now includes an optional GenSfM worker in `gensfm-engine/`. It accepts 2–4 separate views of the same object, estimates camera poses, and produces a shared textured GLB. This is the intended path for turnaround-style character references; a single contact sheet must first be cropped into individual view images.
+For a stronger reconstruction path, the project now includes an optional GenSfM worker in `gensfm-engine/`. It accepts 2–4 separate views of the same object, or a four-column vertical turnaround sheet that the browser splits into four views, estimates camera poses, and produces a shared textured GLB. This is the intended path for turnaround-style character references.
 
 GenSfM is open-source (MIT code) but requires Linux, an NVIDIA GPU, CUDA, and approximately 5.8 GB of pretrained weights on first use. It is not a free cloud service and cannot run on a CPU-only Intel UHD laptop. See [gensfm-engine/README.md](gensfm-engine/README.md) for setup.
 
