@@ -20,18 +20,14 @@ This optional self-hosted worker adds genuine multi-view reconstruction. It uses
 
 ## Install (Linux + NVIDIA)
 
-Install Miniforge/Mamba, Git, CUDA toolkit compatible with the NVIDIA driver, then run:
+Install Miniforge/Mamba, Git, and a CUDA toolkit compatible with the NVIDIA driver. From this repository's `gensfm-engine` folder, run:
 
 ```bash
 git clone --recurse-submodules https://github.com/dotb1ue/GenSfm.git
 cd GenSfm
 . ./setup.sh --new-env --basic --spconv --mipgaussian --nvdiffrast
 mamba activate gensfm
-```
-
-Return to the VANNDIK repository's `gensfm-engine` directory and start the worker:
-
-```bash
+cd ..
 bash start-gensfm.sh
 ```
 
