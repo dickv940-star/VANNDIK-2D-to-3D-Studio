@@ -29,3 +29,7 @@ Image processing happens in the browser. Images are not uploaded to a VANNDIK se
 
 ## License
 MIT
+
+
+## Optional local AI image-to-3D engine (Rp0)
+The `local-engine/` folder contains an optional local adapter for TripoSR. It runs on the user's own computer, not on GitHub Pages or Cloudflare. See [local-engine/README.md](local-engine/README.md). A compatible NVIDIA GPU is recommended; CPU fallback can be extremely slow. No paid API or hosted inference is used.
