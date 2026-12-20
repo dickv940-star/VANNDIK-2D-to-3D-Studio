@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
 APP_DIR = Path(__file__).resolve().parent
 TRIPOSR_DIR = Path(os.environ.get("TRIPOSR_DIR", APP_DIR / "TripoSR")).resolve()
@@ -92,11 +92,11 @@ async def generate_3d(file: UploadFile = File(...)):
             model_path = output_dir / "0" / "mesh.glb"
             if not model_path.is_file():
                 raise HTTPException(status_code=500, detail="Model GLB tidak ditemukan pada hasil TripoSR.")
-            return FileResponse(
-                model_path,
+            model_bytes = model_path.read_bytes()
+            return Response(
+                content=model_bytes,
                 media_type="model/gltf-binary",
-                filename="vanndik-ai-model.glb",
-                background=None,
+                headers={"Content-Disposition": "attachment; filename=vanndik-ai-model.glb"},
             )
     finally:
         job_lock.release()
