@@ -1,0 +1,33 @@
+name: Validate Studio and GenSfM adapter
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile Python adapter
+        run: python -m py_compile gensfm-engine/server.py
+      - name: Check browser module syntax
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', html, re.S)
+          if not match:
+              raise SystemExit("Browser module script was not found")
+          Path("/tmp/vanndik-studio.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/vanndik-studio.mjs

@@ -17,6 +17,12 @@ A free browser-based 3D workspace with an optional self-hosted TripoSR image-to-
 - See [local-engine/README.md](local-engine/README.md) for setup.
 - The first run downloads model weights and requires internet access.
 
+## Multi-view AI reconstruction (recommended)
+
+For a stronger reconstruction path, the project now includes an optional GenSfM worker in `gensfm-engine/`. It accepts 2–4 separate views of the same object, or a four-column vertical turnaround sheet that the browser splits into four views, estimates camera poses, and produces a shared textured GLB. This is the intended path for turnaround-style character references.
+
+GenSfM is open-source (MIT code) but requires Linux, an NVIDIA GPU, CUDA, and approximately 5.8 GB of pretrained weights on first use. It is not a free cloud service and cannot run on a CPU-only Intel UHD laptop. See [gensfm-engine/README.md](gensfm-engine/README.md) for setup.
+
 ## Important hardware and quality limits
 This project does not provide unlimited free GPU compute. Open-source code and model weights avoid per-call API charges, but inference still consumes the computer's CPU, RAM, and/or GPU. A compatible NVIDIA GPU with approximately 6 GB VRAM is recommended. CPU fallback exists but may be very slow and memory-intensive. The default Windows installer configures CPU-only PyTorch; users with a supported NVIDIA GPU must install a matching CUDA-enabled PyTorch build separately.
 
