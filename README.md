@@ -17,6 +17,14 @@ A free browser-based 3D workspace with an optional self-hosted TripoSR image-to-
 - See [local-engine/README.md](local-engine/README.md) for setup.
 - The first run downloads model weights and requires internet access.
 
+## Rp0 GPU workflow outside VANNDIK Local AI Node
+
+A separate Google Colab notebook is provided for users who do not have a local NVIDIA GPU: [Open VANNDIK GenSfM Free GPU notebook](https://colab.research.google.com/github/dickv940-star/VANNDIK-2D-to-3D-Studio/blob/main/notebooks/VANNDIK_GenSfM_Free_GPU_Colab.ipynb).
+
+Select a GPU runtime, run the notebook cells, upload 2–4 views, then download the resulting ZIP and import `mesh.glb` into the Studio. This workflow runs GenSfM in the notebook runtime; it does not use VANNDIK Local AI Node and does not create a permanent inference server or API.
+
+**Free-tier caveat:** Google Colab says GPU availability and usage limits vary, are not guaranteed or unlimited, and free sessions can run for at most 12 hours depending on availability. If no free GPU is allocated or the runtime lacks the required CUDA toolkit/VRAM, inference cannot run there. No paid fallback is used.
+
 ## Multi-view AI reconstruction (recommended)
 
 For a stronger reconstruction path, the project now includes an optional GenSfM worker in `gensfm-engine/`. It accepts 2–4 separate views of the same object, or a four-column vertical turnaround sheet that the browser splits into four views, estimates camera poses, and produces a shared textured GLB. This is the intended path for turnaround-style character references.
