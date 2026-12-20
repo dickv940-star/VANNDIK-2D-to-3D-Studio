@@ -4,7 +4,7 @@ The optional local worker connects the static VANNDIK Studio website to the open
 
 ## Requirements
 - Windows 10/11 x64, Git, Python 3.10 x64.
-- NVIDIA GPU with approximately 6 GB VRAM recommended. TripoSR automatically falls back to CPU when CUDA is unavailable; CPU generation can be very slow and memory-intensive.
+- NVIDIA GPU with approximately 6 GB VRAM recommended for practical generation. The Windows launcher installs CPU-only PyTorch by default so it does not require NVIDIA hardware; CPU generation can be very slow and memory-intensive. For an NVIDIA workstation, install a matching CUDA-enabled PyTorch build in the virtual environment before launching.
 - Several GB of free disk space for dependencies and model weights.
 - Internet is needed for initial source, package, and model-weight downloads. After setup and model caching, inference can run locally.
 - GitHub Pages and Cloudflare static hosting do not provide GPU inference.
