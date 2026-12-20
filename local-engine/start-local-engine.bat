@@ -42,7 +42,7 @@ python -m pip install --upgrade pip
 if errorlevel 1 goto install_failed
 pip install -r requirements-server.txt
 if errorlevel 1 goto install_failed
-pip install torch torchvision torchaudio
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 if errorlevel 1 goto install_failed
 pip install -r "TripoSR\requirements.txt"
 if errorlevel 1 goto install_failed
