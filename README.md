@@ -1,49 +1,42 @@
 # VANNDIK 2D to 3D Studio
 
-A free browser-based image depth and 3D relief workspace.
+A free browser-based 3D workspace with an optional self-hosted TripoSR image-to-3D inference engine.
 
-## Current MVP
+## Browser editor
 - Upload PNG, JPG, and WEBP images.
 - Interactive Three.js viewport with orbit and zoom.
-- Depth Effect mode: displaces a subdivided plane using image luminance.
-- 3D Mesh mode: textured relief mesh.
+- Browser relief/depth mesh from image luminance.
 - Adjustable depth, mesh resolution, and relief contrast.
-- Export binary GLB.
+- Import GLB/GLTF, apply global material color and material presets, switch camera views, add primitive components, and export GLB.
 - Responsive desktop and mobile interface.
 
-## Run locally
-Serve the repository root with any static HTTP server, for example:
+## Genuine AI image-to-3D (optional, local)
+- Connects to the open-source TripoSR model through a local worker at `127.0.0.1:7861`.
+- The worker runs on the user's own Windows PC or another self-hosted computer.
+- No paid API, hosted inference quota, cloud GPU promise, or paid fallback.
+- See [local-engine/README.md](local-engine/README.md) for setup.
+- The first run downloads model weights and requires internet access.
+
+## Important hardware and quality limits
+This project does not provide unlimited free GPU compute. Open-source code and model weights avoid per-call API charges, but inference still consumes the computer's CPU, RAM, and/or GPU. A compatible NVIDIA GPU with approximately 6 GB VRAM is recommended. CPU fallback exists but may be very slow and memory-intensive. The default Windows installer configures CPU-only PyTorch; users with a supported NVIDIA GPU must install a matching CUDA-enabled PyTorch build separately.
+
+A single image cannot reveal unseen geometry with certainty. TripoSR estimates the hidden shape; it does not guarantee an accurate back side or automatically split semantic parts such as clothing, skin, wheels, or accessories. Manual mesh editing and additional views are required for those workflows.
+
+## Run the browser editor locally
+Serve the repository root with any static HTTP server:
 ```bash
 python -m http.server 8000
 ```
 Open http://localhost:8000. Three.js is loaded from jsDelivr, so an internet connection is required.
 
 ## GitHub Pages
-Open **Settings → Pages → Deploy from a branch → main → / (root)**.
-
-## Important limitation
-This MVP generates a 3D relief/depth surface from one image. It does not infer hidden geometry, a true back side, or a complete watertight object. Genuine single-image-to-3D reconstruction requires a dedicated inference model and significant compute. No paid API is used.
+Open **Settings → Pages → Deploy from a branch → main → / (root)**, or use the configured Pages workflow.
 
 ## Privacy
-Image processing happens in the browser. Images are not uploaded to a VANNDIK server by this application.
+Browser relief processing happens in the browser. When the optional AI engine is used, the image is sent to the user's own local worker at 127.0.0.1, not to a VANNDIK cloud server.
+
+## Validation status
+The browser/editor and local worker code have been improved, but a real TripoSR inference run still must be completed on a supported target PC. A successful Pages deployment does not prove that local AI inference or GPU compatibility works.
 
 ## License
-MIT
-
-
-## Optional local AI image-to-3D engine (Rp0)
-The `local-engine/` folder contains an optional local adapter for TripoSR. It runs on the user's own computer, not on GitHub Pages or Cloudflare. See [local-engine/README.md](local-engine/README.md). A compatible NVIDIA GPU is recommended; CPU fallback can be extremely slow. No paid API or hosted inference is used.
-
-
-## Universal 3D editor additions
-- Import existing GLB/GLTF files into the viewport.
-- Apply a global material color tint to the current model.
-- Change material response between original, matte, glossy, and metallic.
-- Switch camera to front, back, left, and right views.
-- Add basic box, sphere, torus, and cylinder components to the scene.
-- Export the edited scene as binary GLB.
-
-The editor tools work with the browser-generated relief mesh, a locally generated TripoSR model when the optional engine is available, and imported GLB/GLTF models. Component placement is a basic starter workflow; it is not automatic semantic attachment or rigging. Global tinting does not independently identify skin, clothing, or product sub-parts. The single-image reconstruction limitation remains: unseen geometry is not guaranteed to be accurate.
-
-## Local AI engine reality check
-The TripoSR adapter is optional and runs on the user's own machine. It is not deployed as an always-on public inference service by GitHub Pages. A supported GPU is strongly recommended; CPU inference may be impractically slow. This project does not silently switch to a paid service.
+MIT for this project. Review the upstream TripoSR license and all dependency/model terms before commercial redistribution.
