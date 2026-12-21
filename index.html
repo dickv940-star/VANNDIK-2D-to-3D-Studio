@@ -6,13 +6,19 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <header><div class="brand">VANNDIK <small>2D TO 3D STUDIO</small></div><div class="status">● WEB GPU · FREE QUOTA</div></header><main><section class="intro"><div class="eyebrow">IMAGE TRANSFORMATION WORKSPACE</div><h1>Bring images into <span style="color:var(--cyan)">another dimension.</span></h1><p>Unggah satu gambar untuk membuat mesh 3D bertekstur melalui Stable Fast 3D mandiri. Putar model 360°, edit material, dan ekspor GLB. AI diproses melalui layanan web GPU gratis dengan kuota terbatas. Tidak perlu memasang aplikasi atau menjalankan mesin di perangkat Anda.</p></section>
 <section class="workspace"><aside class="panel"><div class="head"><b>Pengaturan proyek</b><span>01 / INPUT</span></div><div class="controls">
+<div class="ai-engine" id="browserAiPanel">
+<b>VANNDIK AI · BROWSER ENGINE</b>
+<div class="hint">Depth Anything V2 berjalan langsung di browser. Tidak memakai server GPU, API, token, atau kredit. Model diunduh sekali dari repositori open-source dan diproses oleh perangkat pengguna.</div>
+<div class="actions"><button class="btn primary wide" id="browserGenerate">Generate 3D dengan AI Browser</button></div>
+<div class="hint" id="browserAiStatus">Siap. Pilih gambar, lalu jalankan AI Browser.</div>
+</div>
 <div class="modes"><button class="mode active" data-mode="depth">Depth Effect</button><button class="mode" data-mode="mesh">3D Mesh</button></div>
 <label class="drop" id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div><div style="font-size:27px;color:var(--cyan)">＋</div><b>Upload gambar 2D</b><span>PNG · JPG · WEBP</span></div></label>
 <div class="field"><label>Kedalaman <output id="depthVal">45%</output></label><input id="depth" type="range" min="5" max="100" value="45"></div>
 <div class="field"><label>Detail mesh <output id="detailVal">128</output></label><input id="detail" type="range" min="32" max="256" step="16" value="128"></div>
 <div class="field"><label>Kontras relief <output id="reliefVal">50%</output></label><input id="relief" type="range" min="0" max="100" value="50"></div>
 <p class="hint" id="modeHint">Permukaan gambar bergelombang berdasarkan luminansi. Ini efek kedalaman, bukan rekonstruksi geometri AI.</p>
-<div class="actions"><button class="btn" id="reset">Reset view</button><button class="btn" id="rebuild" disabled>Perbarui 3D</button><button class="btn primary wide" id="export" disabled>Unduh model GLB</button></div><div class="ai-engine"><b>AI WEB · TRIPOSR ZERO-GPU</b><div class="hint">Generate model 3D dari satu gambar melalui GPU web. Tidak menjalankan engine di laptop dan tidak menggunakan API berbayar.</div><div class="field"><label for="spaceUrl">Alamat AI Space (Hugging Face)</label><input id="spaceUrl" type="url" placeholder="https://username-nama-space.hf.space" style="width:100%;padding:10px;border-radius:8px;background:#17263a;color:var(--text);border:1px solid var(--line)"></div><div class="actions"><button class="btn" id="connectAI">Hubungkan AI web</button><button class="btn primary" id="aiGenerate" disabled>Generate 3D dari 1 gambar</button></div><div class="hint" id="aiStatus">AI web belum dikonfigurasi. Space GPU gratis perlu dibuat/diaktifkan pada akun Hugging Face; kuota dan ketersediaan GPU terbatas.</div></div><div class="ai-engine" id="multiViewPanel" style="border-top:1px solid var(--line);padding-top:14px">
+<div class="actions"><button class="btn" id="reset">Reset view</button><button class="btn" id="rebuild" disabled>Perbarui 3D</button><button class="btn primary wide" id="export" disabled>Unduh model GLB</button></div><div class="ai-engine"><b>AI CLOUD OPTIONAL · TRIPOSR</b><div class="hint">Generate model 3D dari satu gambar melalui GPU web. Tidak menjalankan engine di laptop dan tidak menggunakan API berbayar.</div><div class="field"><label for="spaceUrl">Alamat AI Space (Hugging Face)</label><input id="spaceUrl" type="url" placeholder="https://username-nama-space.hf.space" style="width:100%;padding:10px;border-radius:8px;background:#17263a;color:var(--text);border:1px solid var(--line)"></div><div class="actions"><button class="btn" id="connectAI">Hubungkan AI web</button><button class="btn primary" id="aiGenerate" disabled>Generate 3D dari 1 gambar</button></div><div class="hint" id="aiStatus">AI web belum dikonfigurasi. Space GPU gratis perlu dibuat/diaktifkan pada akun Hugging Face; kuota dan ketersediaan GPU terbatas.</div></div><div class="ai-engine" id="multiViewPanel" style="border-top:1px solid var(--line);padding-top:14px">
 <b>AI MULTI-VIEW · GenSfM</b>
 <div class="hint">Jalur utama untuk rekonstruksi 3D dari beberapa sudut. Unggah 2–4 foto TERPISAH dari objek yang sama (depan, samping, belakang/3⁄4). Bukan satu gambar kolase.</div>
 <input id="multiFiles" type="file" multiple accept="image/png,image/jpeg,image/webp" style="display:block;width:100%;font-size:11px;color:var(--muted)">
@@ -32,7 +38,7 @@
 <section class="info"><article><b>01 · Single-image AI</b><p>Stable Fast 3D memperkirakan geometri 3D tersembunyi dari satu gambar dan menghasilkan mesh bertekstur.</p></article><article><b>02 · Multi-view AI</b><p>GenSfM dapat memanfaatkan 2–4 foto asli dari sudut berbeda untuk rekonstruksi bersama.</p></article><article><b>03 · Export GLB</b><p>Periksa model 360°, edit material, lalu ekspor GLB untuk Blender dan software 3D lain.</p></article></section>
 <div class="notice"><b>Transparansi kemampuan:</b> Stable Fast 3D adalah rekonstruksi single-image yang memperkirakan geometri tersembunyi, bukan jaminan bentuk belakang yang persis. Relief browser hanyalah efek visual. AI tidak memakai VANNDIK Local AI Node, Ollama, atau API berbayar. GPU web gratis memiliki kuota dan antrean; bukan layanan tanpa batas.</div></main><footer>VANNDIK · 2D TO 3D STUDIO · OPEN WEB TECHNOLOGIES</footer>
 <script type="module">
-import { Client } from 'https://esm.sh/@gradio/client';import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import { Client } from 'https://esm.sh/@gradio/client';import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
 const $=id=>document.getElementById(id);let mode='depth',image=null,mesh=null,sceneObject=null,sourceFile=null,aiReady=false,multiViewReady=false,multiSheetFile=null;const view=$('view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1321);const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,3.2);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;view.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xcceeff,0x243047,2));const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(-2,3,4);scene.add(light);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=1.3;controls.maxDistance=7;
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('modeHint').textContent=m==='depth'?'Permukaan gambar bergelombang berdasarkan luminansi. Ini efek kedalaman, bukan rekonstruksi geometri AI.':'Membentuk grid 3D bertekstur dari gambar. Bentuk sisi belakang tetap perkiraan berbasis satu gambar.';if(image)build()}document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -69,4 +75,53 @@ document.querySelectorAll('.addPart').forEach(b=>b.onclick=()=>{if(!sceneObject)
 $('modelFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const buf=await file.arrayBuffer(),loader=new GLTFLoader();const gltf=await new Promise((resolve,reject)=>loader.parse(buf,'',resolve,reject));disposeCurrent();sceneObject=gltf.scene;mesh=sceneObject;const bounds=new THREE.Box3().setFromObject(sceneObject),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),scale=1.8/Math.max(size.x,size.y,size.z,.001);sceneObject.scale.setScalar(scale);sceneObject.position.sub(center.multiplyScalar(scale));scene.add(sceneObject);camera.position.set(0,0,3.2);controls.target.set(0,0,0);controls.update();$('viewLabel').textContent='IMPORTED · '+file.name.toUpperCase().slice(0,24);$('poly').textContent='IMPORTED';$('export').disabled=false;editorReady()}catch(err){alert('Model gagal dibuka: '+err.message)}};
 
 $('export').onclick=async()=>{if(!mesh)return;const b=$('export');b.disabled=true;b.textContent='Menyiapkan GLB…';try{const data=await new GLTFExporter().parseAsync(sceneObject,{binary:true}),blob=new Blob([data],{type:'model/gltf-binary'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vanndik-2d-to-3d.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}catch(e){console.error(e);alert('Ekspor gagal: '+e.message)}finally{b.disabled=false;b.textContent='Unduh model GLB'}};
+
+let depthEstimator=null, depthModelLoading=null;
+async function getDepthEstimator(status){
+ if(depthEstimator)return depthEstimator;
+ if(!depthModelLoading){
+  depthModelLoading=(async()=>{
+   status.textContent='Mengunduh model Depth Anything V2 Small (pertama kali sekitar puluhan MB)…';
+   try{return await pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{device:'webgpu'});}
+   catch(webgpuError){status.textContent='WebGPU tidak tersedia; mencoba CPU/WASM browser…';return await pipeline('depth-estimation','onnx-community/depth-anything-v2-small');}
+  })();
+ }
+ depthEstimator=await depthModelLoading;return depthEstimator;
+}
+$('browserGenerate').onclick=async()=>{
+ const button=$('browserGenerate'),status=$('browserAiStatus');
+ if(!sourceFile||!image){status.textContent='Unggah gambar terlebih dahulu.';return;}
+ button.disabled=true;button.textContent='AI sedang memproses…';
+ try{
+  const estimator=await getDepthEstimator(status);
+  status.textContent='Menganalisis kedalaman gambar di browser…';
+  const prediction=await estimator(image);
+  const depthImage=prediction.depth;
+  if(!depthImage||!depthImage.data||!depthImage.width||!depthImage.height)throw new Error('Model tidak menghasilkan peta kedalaman yang valid.');
+  const dw=depthImage.width,dh=depthImage.height,values=depthImage.data;
+  let min=Infinity,max=-Infinity;
+  for(let i=0;i<values.length;i++){const v=Number(values[i]);if(Number.isFinite(v)){min=Math.min(min,v);max=Math.max(max,v);}}
+  if(!Number.isFinite(min)||!Number.isFinite(max)||max-min<1e-8)throw new Error('Peta kedalaman kosong.');
+  const canvas=document.createElement('canvas');canvas.width=image.naturalWidth||image.width;canvas.height=image.naturalHeight||image.height;
+  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const longest=192,cols=Math.max(32,Math.min(longest,Math.round(longest*canvas.width/canvas.height))),rows=Math.max(32,Math.min(longest,Math.round(longest*canvas.height/canvas.width)));
+  const h=1.8*canvas.height/canvas.width,geometry=new THREE.PlaneGeometry(1.8,h,cols,rows),position=geometry.attributes.position;
+  const strength=Number($('depth').value)/100*.75,contrast=Number($('relief').value)/50;
+  for(let i=0;i<position.count;i++){
+   const u=(position.getX(i)+.9)/1.8,v=position.getY(i)/h+.5;
+   const x=Math.max(0,Math.min(dw-1,Math.round(u*(dw-1)))),y=Math.max(0,Math.min(dh-1,Math.round((1-v)*(dh-1))));
+   const raw=Number(values[y*dw+x]),normalized=(raw-min)/(max-min);
+   position.setZ(i,(normalized-.5)*strength*contrast);
+  }
+  geometry.computeVertexNormals();
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.82,metalness:.02,side:THREE.DoubleSide});
+  const aiMesh=new THREE.Mesh(geometry,material),group=new THREE.Group();group.add(aiMesh);
+  disposeCurrent();sceneObject=group;mesh=aiMesh;scene.add(sceneObject);
+  camera.position.set(0,0,Math.max(2.4,2.1*canvas.height/canvas.width));controls.target.set(0,0,0);controls.update();
+  $('poly').textContent=position.count.toLocaleString('id-ID');$('viewLabel').textContent='DEPTH ANYTHING V2 · BROWSER AI';$('export').disabled=false;editorReady();
+  status.textContent='Selesai. Peta kedalaman AI telah diubah menjadi mesh 3D dan siap diekspor sebagai GLB.';
+ }catch(error){console.error(error);status.textContent='Generate gagal: '+(error?.message||String(error));}
+ finally{button.disabled=!sourceFile;button.textContent='Generate 3D dengan AI Browser';}
+};
 </script></body></html>
