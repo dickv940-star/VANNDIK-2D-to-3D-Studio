@@ -11,6 +11,13 @@ pinned: false
 
 # VANNDIK 2D to 3D Studio
 
+## Native browser AI (no GPU server / Rp0)
+The Studio includes a browser-side depth-to-mesh path using Transformers.js and `onnx-community/depth-anything-v2-small` (Apache-2.0). The model is downloaded from Hugging Face on first use and inference runs in the visitor's browser using WebGPU when available, with a WASM/CPU fallback. The resulting depth map is converted into a textured Three.js mesh and exported as GLB. There is no per-request API, server GPU, token, subscription, or usage quota for this path. Usage is limited by the visitor's own device performance, browser memory, and internet access for the initial model download. This produces a depth-based surface mesh, not a watertight object reconstruction; hidden back-side geometry is not recovered from one image.
+
+**Important:** This is browser computation, not remote unlimited cloud compute. Users do not install a separate engine, but their device performs the inference while the web page is open.
+
+Model source: https://huggingface.co/onnx-community/depth-anything-v2-small (Apache-2.0). Transformers.js: https://github.com/huggingface/transformers.js.
+
 Browser-based 3D workspace with a web-hosted open-source AI engine.
 
 ## Web-only workflow
@@ -46,7 +53,7 @@ TripoSR upstream states approximately 6 GB VRAM for single-image inference on co
 The web Space source and browser API integration are committed for review. They have not yet been deployed to a Hugging Face Space or tested with a live ZeroGPU inference request. Do not describe the hosted generator as operational until the Space builds and a real GLB round-trip test succeeds.
 
 ## Rp0 policy
-No paid API, paid GPU, paid fallback, VANNDIK Local AI Node, Ollama, or laptop inference. Free ZeroGPU has daily quota and can be unavailable. Open-source code does not make compute unlimited.
+The browser-side Depth Anything V2 path has no paid API, paid GPU, paid fallback, or hosted inference quota. It runs inside the browser on the visitor's own hardware; performance varies by device. The optional TripoSR ZeroGPU path remains quota-limited and is not unlimited. No paid fallback is configured.
 
 ## License
 This Studio's code is MIT. TripoSR code and model are upstream MIT-licensed. Review all dependencies and current upstream terms before commercial redistribution.
