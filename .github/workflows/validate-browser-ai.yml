@@ -1,0 +1,38 @@
+name: Validate browser AI app
+
+on:
+  push:
+    branches: [main, feat/browser-depth-ai-no-server]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and syntax-check browser module
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+          if (!match) throw new Error('Browser module script not found');
+          fs.writeFileSync('/tmp/vanndik-app.mjs', match[1]);
+          for (const required of [
+            "onnx-community/depth-anything-v2-small",
+            "Generate 3D dengan AI Browser",
+            "GLTFExporter",
+            "depth-estimation"
+          ]) {
+            if (!html.includes(required)) throw new Error('Missing required browser AI feature: ' + required);
+          }
+          if (html.includes('127.0.0.1:7862')) throw new Error('Localhost inference endpoint must not be present');
+          console.log('Browser AI feature checks passed');
+          NODE
+          node --check /tmp/vanndik-app.mjs
+      - name: Verify static Pages entrypoint
+        run: test -s index.html
