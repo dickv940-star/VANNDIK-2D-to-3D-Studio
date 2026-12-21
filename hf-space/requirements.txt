@@ -1,0 +1,5 @@
+gradio>=5.20,<6
+spaces>=0.36
+torch
+torchvision
+git+https://github.com/VAST-AI-Research/TripoSR.git
