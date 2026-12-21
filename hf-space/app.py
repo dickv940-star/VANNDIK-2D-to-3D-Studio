@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -7,6 +10,14 @@ import rembg
 import spaces
 import torch
 from PIL import Image
+
+TRIPOSR_DIR = Path("/tmp/TripoSR")
+if not (TRIPOSR_DIR / "run.py").is_file():
+    subprocess.run(
+        ["git", "clone", "--depth", "1", "https://github.com/VAST-AI-Research/TripoSR.git", str(TRIPOSR_DIR)],
+        check=True, capture_output=True, text=True, timeout=180,
+    )
+sys.path.insert(0, str(TRIPOSR_DIR))
 
 from tsr.system import TSR
 from tsr.utils import remove_background, resize_foreground, to_gradio_3d_orientation
