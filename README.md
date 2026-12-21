@@ -1,3 +1,14 @@
+---
+title: VANNDIK 2D to 3D Studio
+emoji: 🧊
+colorFrom: cyan
+colorTo: blue
+sdk: gradio
+app_file: app.py
+python_version: "3.12"
+pinned: false
+---
+
 # VANNDIK 2D to 3D Studio
 
 Browser-based 3D workspace with a web-hosted open-source AI engine.
@@ -10,7 +21,7 @@ Browser-based 3D workspace with a web-hosted open-source AI engine.
 - The Studio loads the GLB into its Three.js viewport for rotation, material editing, import/export.
 
 ## AI engine and hosting
-The web inference Space source is in [hf-space/](hf-space/). It uses [TripoSR](https://github.com/VAST-AI-Research/TripoSR), an MIT-licensed single-image 3D reconstruction project. The Space is designed for Hugging Face ZeroGPU using `spaces.GPU`.
+The Hugging Face Space entrypoint is at the repository root (\`app.py\` and \`requirements.txt\`); the reference copy is in [hf-space/](hf-space/). It uses [TripoSR](https://github.com/VAST-AI-Research/TripoSR), an MIT-licensed single-image 3D reconstruction project. The Space is designed for Hugging Face ZeroGPU using `spaces.GPU`.
 
 **Deployment is not automatic from GitHub Pages.** The Space must first be created from the `hf-space/` folder in a Hugging Face Gradio Space repository, and its Hardware setting must be set to ZeroGPU. Then paste its public URL into the Studio's AI Space field. This account-side step cannot be completed from GitHub alone.
 
