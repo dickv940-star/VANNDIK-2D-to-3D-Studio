@@ -8,16 +8,16 @@
 <section class="workspace"><aside class="panel"><div class="head"><b>Pengaturan proyek</b><span>01 / INPUT</span></div><div class="controls">
 <div class="ai-engine" id="browserAiPanel">
 <b>VANNDIK AI · BROWSER ENGINE</b>
-<div class="hint">Depth Anything V2 memperkirakan peta kedalaman satu gambar di browser. Model diunduh dari repositori open-source; proses memakai CPU/GPU dan RAM perangkat Anda.</div>
-<div class="actions"><button class="btn primary wide" id="browserGenerate">Generate 3D dengan AI Browser</button></div>
-<div class="hint" id="browserAiStatus">Siap. Pilih gambar, lalu jalankan AI Browser.</div>
+<div class="hint">Mesh dibuat langsung dari foto di browser: sistem mendeteksi latar, membentuk siluet, memberi ketebalan, dan mempertahankan warna foto. Tidak memakai AI API atau mengirim foto ke server.</div>
+<div class="actions"><button class="btn primary wide" id="browserGenerate">Buat Mesh 3D Lokal</button></div>
+<div class="hint" id="browserAiStatus">Siap. Pilih satu foto untuk membuat mesh lokal.</div>
 </div>
-<div class="modes"><button class="mode active" data-mode="depth">Depth Effect</button><button class="mode" data-mode="mesh">3D Mesh</button></div>
+<div class="modes"><button class="mode" data-mode="depth">Relief 2.5D</button><button class="mode active" data-mode="mesh">Mesh 3D</button></div>
 <label class="drop" id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div><div style="font-size:27px;color:var(--cyan)">＋</div><b>Upload satu foto objek</b><span>PNG · JPG · WEBP · Maks. 20 MB disarankan</span></div></label>
 <div class="field"><label>Kedalaman <output id="depthVal">45%</output></label><input id="depth" type="range" min="5" max="100" value="45"></div>
 <div class="field"><label>Detail mesh <output id="detailVal">128</output></label><input id="detail" type="range" min="32" max="256" step="16" value="128"></div>
 <div class="field"><label>Kontras relief <output id="reliefVal">50%</output></label><input id="relief" type="range" min="0" max="100" value="50"></div>
-<p class="hint" id="modeHint">Permukaan gambar bergelombang berdasarkan luminansi. Ini efek kedalaman, bukan rekonstruksi geometri AI.</p>
+<p class="hint" id="modeHint">Relief 2.5D dari foto. Pilih Mesh 3D untuk membuat objek bervolume dengan siluet dan ketebalan.</p>
 <div class="actions"><button class="btn" id="reset">Reset view</button><button class="btn" id="rebuild" disabled>Perbarui 3D</button><button class="btn primary wide" id="export" disabled>Unduh model GLB</button></div><div class="hint">Gambar dengan objek dan latar kontras memberi relief yang lebih terlihat.</div></div><section class="ai-engine" id="editorTools"><b>EDITOR 3D · UNIVERSAL</b>
 <div class="field"><label for="objectColor">Warna objek / material</label><input id="objectColor" type="color" value="#63e6e2" style="display:block;width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:#101827;padding:3px"></div>
 <div class="field"><label for="materialType">Karakter material</label><select id="materialType" style="width:100%;padding:10px;border-radius:8px;background:#17263a;color:var(--text);border:1px solid var(--line)"><option value="original">Pertahankan material</option><option value="matte">Matte</option><option value="glossy">Glossy</option><option value="metal">Metallic</option></select></div>
@@ -28,25 +28,28 @@
 <div class="hint">Editor ini menyediakan pewarnaan material, preset sudut kamera, dan komponen primitif yang dapat ditambahkan. Pemisahan otomatis kulit/pakaian atau penggantian kostum memerlukan segmentasi/rigging khusus.</div></section></aside>
 <section class="panel viewer"><div class="viewtop"><b>3D Viewport</b><span id="viewLabel">WAITING FOR IMAGE</span></div><div class="viewarea" id="view"><div class="empty" id="empty"><i>◇</i><strong>Workspace siap</strong><span>Upload satu foto untuk mulai membuat model 3D</span></div></div><div class="viewfoot"><span>DRAG: ROTATE · SCROLL: ZOOM</span><span><strong id="poly">0</strong> VERTICES</span></div></section></section>
 <section class="info"><article><b>01 · Satu foto</b><p>Cukup unggah satu gambar objek dengan bagian utama terlihat jelas.</p></article><article><b>02 · AI menyesuaikan</b><p>AI memperkirakan kedalaman dan membentuk relief 3D. Sisi tersembunyi merupakan estimasi.</p></article><article><b>03 · Export GLB</b><p>Periksa model 360°, edit material, lalu ekspor GLB untuk Blender dan software 3D lain.</p></article></section>
-<div class="notice"><b>Transparansi kemampuan:</b> Satu foto tidak memuat informasi sisi belakang dan bagian tersembunyi. AI Depth Anything V2 memperkirakan kedalaman relatif lalu membentuk mesh relief; hasil bukan model fotogrametri penuh dan tidak menjamin geometri tersembunyi akurat. Model AI diunduh saat pertama kali digunakan dan pemrosesan berjalan di browser. Tidak ada API berbayar atau server GPU; kinerja bergantung pada perangkat dan browser.</div></main><footer>VANNDIK · 2D TO 3D STUDIO · OPEN WEB TECHNOLOGIES</footer>
+<div class="notice"><b>Transparansi kemampuan:</b> Satu foto tidak memuat informasi sisi belakang dan bagian tersembunyi. Aplikasi membentuk mesh tertutup dari segmentasi siluet dan ekstrusi foto di browser. Tidak memakai AI API, layanan inferensi, server GPU, atau pengiriman foto ke server. Bagian belakang adalah perkiraan, bukan hasil pemindaian. Three.js dan modul kontrol 3D masih dimuat dari CDN publik.</div></main><footer>VANNDIK · 2D TO 3D STUDIO · OPEN WEB TECHNOLOGIES</footer>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
-const $=id=>document.getElementById(id);let mode='depth',image=null,mesh=null,sceneObject=null,sourceFile=null,aiReady=false,multiViewReady=false,multiSheetFile=null;const view=$('view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1321);const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,3.2);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;view.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xcceeff,0x243047,2));const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(-2,3,4);scene.add(light);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=1.3;controls.maxDistance=7;
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id);let mode='mesh',image=null,mesh=null,sceneObject=null,sourceFile=null,aiReady=false,multiViewReady=false,multiSheetFile=null;const view=$('view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1321);const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,3.2);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;view.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xcceeff,0x243047,2));const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(-2,3,4);scene.add(light);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=1.3;controls.maxDistance=7;
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
-function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('modeHint').textContent=m==='depth'?'Permukaan gambar bergelombang berdasarkan luminansi. Ini efek kedalaman, bukan rekonstruksi geometri AI.':'Membentuk grid 3D bertekstur dari gambar. Bentuk sisi belakang tetap perkiraan berbasis satu gambar.';if(image)build()}document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('modeHint').textContent=m==='depth'?'Permukaan gambar bergelombang berdasarkan luminansi. Ini efek kedalaman, bukan rekonstruksi geometri AI.':'Membuat mesh tertutup dari siluet foto, dengan sisi samping dan ketebalan. Bentuk belakang merupakan salinan perkiraan sisi depan.';if(image)build()}document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 ['depth','detail','relief'].forEach(id=>$(id).oninput=()=>$(id+'Val').textContent=id==='detail'?$(id).value:$(id).value+'%');
-function loadFile(file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){alert('Format tidak didukung. Gunakan PNG, JPG, atau WEBP.');return;}sourceFile=file;$('browserGenerate').disabled=true;$('browserAiStatus').textContent='Memuat gambar…';const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{image=img;URL.revokeObjectURL(url);$('empty').style.display='none';$('rebuild').disabled=false;$('export').disabled=false;$('browserGenerate').disabled=false;$('browserAiStatus').textContent='Gambar berhasil dimuat. Klik Generate 3D dengan AI Browser.';$('viewLabel').textContent=file.name.toUpperCase().slice(0,32);build()};img.onerror=()=>{URL.revokeObjectURL(url);sourceFile=null;$('browserAiStatus').textContent='Gagal membaca gambar. Coba file PNG, JPG, atau WEBP.';alert('Gambar tidak dapat dibaca.');};img.src=url} $('file').addEventListener('change',e=>loadFile(e.target.files?.[0]));$('drop').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')$('file').click()});$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').style.borderColor='var(--cyan)'});$('drop').addEventListener('dragleave',()=>{$('drop').style.borderColor=''});$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').style.borderColor='';loadFile(e.dataTransfer.files?.[0])});
+function loadFile(file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){alert('Format tidak didukung. Gunakan PNG, JPG, atau WEBP.');return;}sourceFile=file;$('browserGenerate').disabled=true;$('browserAiStatus').textContent='Memuat gambar…';const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{image=img;URL.revokeObjectURL(url);$('empty').style.display='none';$('rebuild').disabled=false;$('export').disabled=false;$('browserGenerate').disabled=false;$('browserAiStatus').textContent='Foto berhasil dimuat. Klik Buat Mesh 3D Lokal.';$('viewLabel').textContent=file.name.toUpperCase().slice(0,32);build()};img.onerror=()=>{URL.revokeObjectURL(url);sourceFile=null;$('browserAiStatus').textContent='Gagal membaca gambar. Coba file PNG, JPG, atau WEBP.';alert('Gambar tidak dapat dibaca.');};img.src=url} $('file').addEventListener('change',e=>loadFile(e.target.files?.[0]));$('drop').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')$('file').click()});$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').style.borderColor='var(--cyan)'});$('drop').addEventListener('dragleave',()=>{$('drop').style.borderColor=''});$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').style.borderColor='';loadFile(e.dataTransfer.files?.[0])});
 let aiClient=null;
-function build(){if(!image)return;disposeCurrent();const n=Number($('detail').value),rows=Math.max(16,Math.round(n*image.height/image.width)),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const px=ctx.getImageData(0,0,canvas.width,canvas.height).data,tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();const h=1.8*image.height/image.width,geo=new THREE.PlaneGeometry(1.8,h,n,rows),p=geo.attributes.position,depth=Number($('depth').value)/100*.55,contrast=Number($('relief').value)/50;
-for(let i=0;i<p.count;i++){const u=(p.getX(i)+.9)/1.8,v=p.getY(i)/h+.5,x=Math.max(0,Math.min(canvas.width-1,Math.floor(u*(canvas.width-1)))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((1-v)*(canvas.height-1)))),k=(y*canvas.width+x)*4,lum=(.2126*px[k]+.7152*px[k+1]+.0722*px[k+2])/255;p.setZ(i,(lum-.5)*depth*contrast)}geo.computeVertexNormals();mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:.82,metalness:.02,side:THREE.DoubleSide}));sceneObject=new THREE.Group();sceneObject.add(mesh);
-if(mode==='mesh'){
- const sideMat=new THREE.MeshStandardMaterial({color:0x243b55,roughness:.9,side:THREE.DoubleSide});
- const baseZ=-Math.max(.08,depth*.65),back=new THREE.Mesh(new THREE.PlaneGeometry(1.8,h),new THREE.MeshStandardMaterial({color:0x17283b,side:THREE.DoubleSide}));
- back.position.z=baseZ;sceneObject.add(back);
- const addWall=(indices)=>{const v=[],ix=[];for(let j=0;j<indices.length;j++){const id=indices[j],x=p.getX(id),y=p.getY(id),z=p.getZ(id),next=indices[(j+1)%indices.length],nx=p.getX(next),ny=p.getY(next),nz=p.getZ(next),b=v.length/3;v.push(x,y,z,nx,ny,nz,nx,ny,baseZ,x,y,baseZ);ix.push(b,b+1,b+2,b,b+2,b+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();sceneObject.add(new THREE.Mesh(g,sideMat))};
- const cols=n+1,rs=rows+1,top=[],bottom=[],left=[],right=[];for(let x=0;x<cols;x++){top.push(x);bottom.push((rs-1)*cols+x)}for(let y=0;y<rs;y++){left.push(y*cols);right.push(y*cols+cols-1)}addWall(top);addWall([...right].reverse());addWall([...bottom].reverse());addWall(left);
-}
-scene.add(sceneObject);camera.position.set(0,0,Math.max(2.4,2.1*image.height/image.width));controls.target.set(0,0,0);controls.update();$('poly').textContent=p.count.toLocaleString('id-ID');editorReady()}
+function build(){if(!image)return;disposeCurrent();if(mode==='mesh'){buildSilhouetteMesh();return;}buildReliefMesh()}
+function imageCanvas(size=160){const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d',{willReadFrequently:true});const scale=Math.min((size-8)/image.width,(size-8)/image.height),w=image.width*scale,h=image.height*scale;ctx.clearRect(0,0,size,size);ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);return {canvas,ctx,data:ctx.getImageData(0,0,size,size).data}}
+function buildSilhouetteMesh(){const S=160,{canvas,data}=imageCanvas(S),border=[];for(let i=0;i<S;i++){for(const [x,y] of [[i,0],[i,S-1],[0,i],[S-1,i]]){const k=(y*S+x)*4;if(data[k+3]>12)border.push([data[k],data[k+1],data[k+2]])}}
+const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)]||0,bg=[0,1,2].map(ch=>median(border.map(v=>v[ch]))),distances=[];for(let i=0;i<border.length;i++)distances.push(Math.hypot(border[i][0]-bg[0],border[i][1]-bg[1],border[i][2]-bg[2]));const threshold=Math.max(24,Math.min(82,median(distances)*2.5+18)),mask=new Uint8Array(S*S);
+for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const k=(y*S+x)*4,alpha=data[k+3],d=Math.hypot(data[k]-bg[0],data[k+1]-bg[1],data[k+2]-bg[2]);mask[y*S+x]=alpha>20&&d>threshold?1:0}
+let count=0;for(const v of mask)count+=v;if(count<100){throw new Error('Objek belum terdeteksi. Gunakan foto dengan objek jelas dan latar polos/kontras, atau PNG transparan.')}
+const positions=[],colors=[],indices=[],frontZ=.12,backZ=-Math.max(.12,Number($('depth').value)/100*.55),unit=1.8/S;
+const addQuad=(a,b,c,d,color)=>{const base=positions.length/3;for(const p of [a,b,c,d])positions.push(...p);for(let j=0;j<4;j++)colors.push(...color);indices.push(base,base+1,base+2,base,base+2,base+3)};
+const rgbAt=(x,y)=>{const k=(y*S+x)*4;return [data[k]/255,data[k+1]/255,data[k+2]/255]};
+for(let y=0;y<S;y++)for(let x=0;x<S;x++){if(!mask[y*S+x])continue;const x0=(x/S-.5)*1.8,x1=x0+unit,y1=(.5-y/S)*1.8,y0=y1-unit,col=rgbAt(x,y),a=[x0,y0,frontZ],b=[x1,y0,frontZ],c=[x1,y1,frontZ],d=[x0,y1,frontZ],A=[x0,y0,backZ],B=[x1,y0,backZ],C=[x1,y1,backZ],D=[x0,y1,backZ];addQuad(a,b,c,d,col);addQuad(D,C,B,A,col);
+const side=[col[0]*.58,col[1]*.58,col[2]*.58];if(y===0||!mask[(y-1)*S+x])addQuad(d,c,C,D,side);if(y===S-1||!mask[(y+1)*S+x])addQuad(A,B,b,a,side);if(x===0||!mask[y*S+x-1])addQuad(A,a,d,D,side);if(x===S-1||!mask[y*S+x+1])addQuad(b,B,C,c,side)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.02,side:THREE.DoubleSide});mesh=new THREE.Mesh(geo,material);sceneObject=new THREE.Group();sceneObject.add(mesh);scene.add(sceneObject);camera.position.set(0,0,3.25);controls.target.set(0,0,0);controls.update();$('poly').textContent=(positions.length/3).toLocaleString('id-ID');$('viewLabel').textContent='LOCAL SILHOUETTE MESH · '+count+' PIXELS';$('browserAiStatus').textContent='Mesh bervolume dibuat di perangkat Anda. Periksa hasil dari berbagai sudut.';$('export').disabled=false;editorReady()}
+function buildReliefMesh(){const n=Number($('detail').value),rows=Math.max(16,Math.round(n*image.height/image.width)),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const px=ctx.getImageData(0,0,canvas.width,canvas.height).data,tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const h=1.8*image.height/image.width,geo=new THREE.PlaneGeometry(1.8,h,n,rows),p=geo.attributes.position,depth=Number($('depth').value)/100*.55,contrast=Number($('relief').value)/50;for(let i=0;i<p.count;i++){const u=(p.getX(i)+.9)/1.8,v=p.getY(i)/h+.5,x=Math.max(0,Math.min(canvas.width-1,Math.floor(u*(canvas.width-1)))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((1-v)*(canvas.height-1)))),k=(y*canvas.width+x)*4,lum=(.2126*px[k]+.7152*px[k+1]+.0722*px[k+2])/255;p.setZ(i,(lum-.5)*depth*contrast)}geo.computeVertexNormals();mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:.82,metalness:.02,side:THREE.DoubleSide}));sceneObject=new THREE.Group();sceneObject.add(mesh);scene.add(sceneObject);camera.position.set(0,0,Math.max(2.4,2.1*image.height/image.width));controls.target.set(0,0,0);controls.update();$('poly').textContent=p.count.toLocaleString('id-ID');$('viewLabel').textContent='2.5D DEPTH RELIEF';editorReady()}
 $('rebuild').onclick=build;$('reset').onclick=()=>{camera.position.set(0,0,Math.max(2.4,2.1*(image?image.height/image.width:1)));controls.target.set(0,0,0);controls.update()};
 
 // Universal editor tools: material tinting, camera presets, primitive parts, and GLB import.
@@ -61,52 +64,5 @@ $('modelFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return
 $('export').onclick=async()=>{if(!mesh)return;const b=$('export');b.disabled=true;b.textContent='Menyiapkan GLB…';try{const data=await new GLTFExporter().parseAsync(sceneObject,{binary:true}),blob=new Blob([data],{type:'model/gltf-binary'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vanndik-2d-to-3d.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}catch(e){console.error(e);alert('Ekspor gagal: '+e.message)}finally{b.disabled=false;b.textContent='Unduh model GLB'}};
 
 
-let depthEstimator=null, depthModelLoading=null;
-async function getDepthEstimator(status){
- if(depthEstimator)return depthEstimator;
- if(!depthModelLoading){
-  depthModelLoading=(async()=>{
-   status.textContent='Mengunduh model Depth Anything V2 Small (pertama kali sekitar puluhan MB)…';
-   try{return await pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{device:'webgpu'});}
-   catch(webgpuError){status.textContent='WebGPU tidak tersedia; mencoba CPU/WASM browser…';return await pipeline('depth-estimation','onnx-community/depth-anything-v2-small');}
-  })();
- }
- depthEstimator=await depthModelLoading;return depthEstimator;
-}
-$('browserGenerate').onclick=async()=>{
- const button=$('browserGenerate'),status=$('browserAiStatus');
- if(!sourceFile||!image){status.textContent='Unggah gambar terlebih dahulu.';return;}
- button.disabled=true;button.textContent='AI sedang memproses…';
- try{
-  const estimator=await getDepthEstimator(status);
-  status.textContent='Menganalisis kedalaman gambar di browser…';
-  const prediction=await estimator(image);
-  const depthImage=prediction.depth;
-  if(!depthImage||!depthImage.data||!depthImage.width||!depthImage.height)throw new Error('Model tidak menghasilkan peta kedalaman yang valid.');
-  const dw=depthImage.width,dh=depthImage.height,values=depthImage.data;
-  let min=Infinity,max=-Infinity;
-  for(let i=0;i<values.length;i++){const v=Number(values[i]);if(Number.isFinite(v)){min=Math.min(min,v);max=Math.max(max,v);}}
-  if(!Number.isFinite(min)||!Number.isFinite(max)||max-min<1e-8)throw new Error('Peta kedalaman kosong.');
-  const canvas=document.createElement('canvas');canvas.width=image.naturalWidth||image.width;canvas.height=image.naturalHeight||image.height;
-  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  const longest=192,cols=Math.max(32,Math.min(longest,Math.round(longest*canvas.width/canvas.height))),rows=Math.max(32,Math.min(longest,Math.round(longest*canvas.height/canvas.width)));
-  const h=1.8*canvas.height/canvas.width,geometry=new THREE.PlaneGeometry(1.8,h,cols,rows),position=geometry.attributes.position;
-  const strength=Number($('depth').value)/100*.75,contrast=Number($('relief').value)/50;
-  for(let i=0;i<position.count;i++){
-   const u=(position.getX(i)+.9)/1.8,v=position.getY(i)/h+.5;
-   const x=Math.max(0,Math.min(dw-1,Math.round(u*(dw-1)))),y=Math.max(0,Math.min(dh-1,Math.round((1-v)*(dh-1))));
-   const raw=Number(values[y*dw+x]),normalized=(raw-min)/(max-min);
-   position.setZ(i,(normalized-.5)*strength*contrast);
-  }
-  geometry.computeVertexNormals();
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.82,metalness:.02,side:THREE.DoubleSide});
-  const aiMesh=new THREE.Mesh(geometry,material),group=new THREE.Group();group.add(aiMesh);
-  disposeCurrent();sceneObject=group;mesh=aiMesh;scene.add(sceneObject);
-  camera.position.set(0,0,Math.max(2.4,2.1*canvas.height/canvas.width));controls.target.set(0,0,0);controls.update();
-  $('poly').textContent=position.count.toLocaleString('id-ID');$('viewLabel').textContent='DEPTH ANYTHING V2 · BROWSER AI';$('export').disabled=false;editorReady();
-  status.textContent='Selesai. Peta kedalaman AI telah diubah menjadi mesh 3D dan siap diekspor sebagai GLB.';
- }catch(error){console.error(error);status.textContent='Generate gagal: '+(error?.message||String(error));}
- finally{button.disabled=!sourceFile;button.textContent='Generate 3D dengan AI Browser';}
-};
+$('browserGenerate').onclick=()=>{if(!image){$('browserAiStatus').textContent='Unggah foto terlebih dahulu.';return;}try{build();$('browserAiStatus').textContent='Selesai: mesh dibentuk secara lokal tanpa layanan AI eksternal.'}catch(error){$('browserAiStatus').textContent='Gagal membuat mesh: '+error.message;console.error(error)}};
 </script></body></html>
